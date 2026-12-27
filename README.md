@@ -15,6 +15,14 @@ configs:
     path: extract/private/holdout.csv
 ---
 
+<!-- dataset-factory:links -->
+**Dataset Factory · v-30fb6c771a3b7095**
+
+[Dataset website](https://earino.github.io/factory-ca-smarts-btype-violation/versions/v-30fb6c771a3b7095/) · [GitHub release](https://github.com/earino/factory-ca-smarts-btype-violation/releases/tag/v-30fb6c771a3b7095) · [Hugging Face](https://huggingface.co/datasets/earino/factory-ca-smarts-btype-violation/tree/v-30fb6c771a3b7095) · [Catalogue](https://earino.github.io/dataset-factory-site/)
+
+Artifact: 56e62652f16688515308ef65e02fbb24df09c6a5a8fe77544959c5def06ce840
+<!-- /dataset-factory:links -->
+
 # Will a first routine California construction or industrial stormwater compliance inspection find a violation?
 
 At the start of a Construction or Industrial site's first recorded B Type stormwater compliance inspection, will that inspection record at least one violation?
