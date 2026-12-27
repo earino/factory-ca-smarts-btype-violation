@@ -1,0 +1,13 @@
+{
+  "ok": true,
+  "terms_url": "https://publish.data.ca.gov/dataset/stormwater-regulatory-including-enforcement-actions-information-and-water-quality-results",
+  "terms_sha256": "dfa0dbcbc48139e4eaa4295ffe0e81622f72038df03a370322702b29b1498d82",
+  "terms_origin": "live fetch",
+  "documentation_url": "https://data.ca.gov/@california-state-water-resources-control-board/stormwater-regulatory-including-enforcement-actions-information-and-water-quality-results/r/33047e47-7d44-46aa-9e0f-1a0f1b0cad66",
+  "documentation_sha256": "6d1c0c9c9bf64e6e19cd0dd6ceca73f52f084fccf20bbd757453757629fcd0a1",
+  "documentation_captured": true,
+  "quoted_excerpt": "No Restrictions on Public Use",
+  "excerpt_found": true,
+  "excerpt_match": "contiguous",
+  "scope": "Captured publisher bytes and quote presence; semantic applicability reviewed separately"
+}

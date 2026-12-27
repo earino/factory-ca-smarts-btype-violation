@@ -1,0 +1,130 @@
+{
+  "checks": [
+    {
+      "check": "source downloads are present",
+      "observed": "inspections_2026-11-30.csv 54284765 bytes; violations_2026-11-30.csv 37340174 bytes",
+      "expected": "both local files nonzero",
+      "passed": true
+    },
+    {
+      "check": "inspections required field names are present",
+      "observed": "35 columns; missing []",
+      "expected": "required names ['WDID', 'INSPECTION_ID', 'INSPECTION_PURPOSE', 'INSPECTION_DATE', 'PERMIT_TYPE', 'REGIONAL_BOARD', 'PLACE_COUNTY', 'PLACE_CITY', 'PLACE_ZIP', 'PLACE_TOTAL_SIZE', 'PLACE_TOTAL_SIZE_UNIT', 'INSPECTOR_TYPE']",
+      "passed": true
+    },
+    {
+      "check": "violations required field names are present",
+      "observed": "32 columns; missing []",
+      "expected": "required names ['VIOLATION_SOURCE', 'VIOLATION_SOURCE_ID']",
+      "passed": true
+    },
+    {
+      "check": "inspection dates parse and fall in range",
+      "observed": "parsed 94915; in range 94905",
+      "expected": "at least one date from 1992-01-01 through 2026-11-30",
+      "passed": true
+    },
+    {
+      "check": "B Type compliance inspections are present",
+      "observed": "39303 B Type rows in range",
+      "expected": "at least one",
+      "passed": true
+    },
+    {
+      "check": "Construction or Industrial B Type inspections are present",
+      "observed": "eligible 37573; excluded other permit types 1730",
+      "expected": "positive eligible population",
+      "passed": true
+    },
+    {
+      "check": "one selected inspection per WDID",
+      "observed": "duplicate selected WDID rows 0",
+      "expected": "0 duplicates",
+      "passed": true
+    },
+    {
+      "check": "selected inspections have usable INSPECTION_ID join keys",
+      "observed": "missing selected join keys 0",
+      "expected": "0 missing",
+      "passed": true
+    },
+    {
+      "check": "Inspection-sourced violation rows are present",
+      "observed": "28699 rows",
+      "expected": "at least one",
+      "passed": true
+    },
+    {
+      "check": "Inspection-sourced violation source IDs have usable coverage",
+      "observed": "usable 13702; unusable 14997; observed unusable source-ID values ['NA']",
+      "expected": "at least one usable Inspection-sourced source ID; unusable source IDs cannot match any INSPECTION_ID and do not create positives",
+      "passed": true
+    },
+    {
+      "check": "Inspection-sourced violation IDs are usable",
+      "observed": "9347 distinct IDs",
+      "expected": "at least one",
+      "passed": true
+    },
+    {
+      "check": "No missing violation source shadows selected inspections",
+      "observed": "matching rows with missing source 0",
+      "expected": "0",
+      "passed": true
+    },
+    {
+      "check": "target has positive events",
+      "observed": "3367 positive selected inspections",
+      "expected": "positive count > 0",
+      "passed": true
+    },
+    {
+      "check": "PLACE_TOTAL_SIZE is numeric or missing among selected rows",
+      "observed": "invalid non-missing values 0",
+      "expected": "0 invalid non-missing values",
+      "passed": true
+    },
+    {
+      "check": "declared features have non-missing coverage",
+      "observed": "missing counts {'permit_type': 0, 'regional_board': 0, 'place_county': 12, 'place_city': 17, 'place_zip': 908, 'place_total_size': 430, 'place_total_size_unit': 718, 'inspector_type': 0, 'inspection_month': 0}",
+      "expected": "each declared feature has at least one non-missing value",
+      "passed": true
+    },
+    {
+      "check": "all selected rows fall into one fixed split",
+      "observed": "uncovered rows 0",
+      "expected": "0 uncovered",
+      "passed": true
+    },
+    {
+      "check": "fixed chronological splits are nonempty",
+      "observed": "{'train': 13742, 'eval': 5792, 'holdout': 5898}",
+      "expected": "each split nonempty",
+      "passed": true
+    },
+    {
+      "check": "each split contains positive events",
+      "observed": "{'train': 1474, 'eval': 1022, 'holdout': 871}",
+      "expected": "each split positive count > 0",
+      "passed": true
+    },
+    {
+      "check": "output columns match declared schema",
+      "observed": "train ['row_id', 'inspection_date', 'permit_type', 'regional_board', 'place_county', 'place_city', 'place_zip', 'place_total_size', 'place_total_size_unit', 'inspector_type', 'inspection_month', 'violation']; eval ['row_id', 'inspection_date', 'permit_type', 'regional_board', 'place_county', 'place_city', 'place_zip', 'place_total_size', 'place_total_size_unit', 'inspector_type', 'inspection_month', 'violation']; holdout ['row_id', 'inspection_date', 'permit_type', 'regional_board', 'place_county', 'place_city', 'place_zip', 'place_total_size', 'place_total_size_unit', 'inspector_type', 'inspection_month', 'violation']",
+      "expected": "expected ['row_id', 'inspection_date', 'permit_type', 'regional_board', 'place_county', 'place_city', 'place_zip', 'place_total_size', 'place_total_size_unit', 'inspector_type', 'inspection_month', 'violation']",
+      "passed": true
+    },
+    {
+      "check": "shipped IDs are unique",
+      "observed": "duplicate IDs 0",
+      "expected": "0 duplicates",
+      "passed": true
+    },
+    {
+      "check": "target is binary",
+      "observed": "values [0, 1]",
+      "expected": "0 and 1 only",
+      "passed": true
+    }
+  ]
+}

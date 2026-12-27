@@ -1,0 +1,155 @@
+{
+  "construction": {
+    "access_recipe": "Download both CSVs with curl -L. Read with pandas using dtype=str for WDID, INSPECTION_ID and VIOLATION_SOURCE_ID. Parse INSPECTION_DATE with errors='coerce' and keep dates from 1992-01-01 through 2026-11-30. Keep INSPECTION_PURPOSE == 'B Type compliance' and PERMIT_TYPE in {'Construction','Industrial'}. Sort by WDID, INSPECTION_DATE and INSPECTION_ID, then keep the first row per WDID. Build a positive-ID set from violations where VIOLATION_SOURCE == 'Inspection', cast VIOLATION_SOURCE_ID to string, and left-join to INSPECTION_ID. Label 1 when matched, else 0. Drop post-outcome columns: INSPECTION_STATUS, INSPECTION_END_TIME, FOLLOW_UP_ACTION, GENERAL_NOTES, COUNT_OF_VIOLATIONS, FINAL_INSP_RPT_UPLOAD_DATE. Split by INSPECTION_DATE into train 1992-2014, eval 2015-2020, holdout 2021-2026.",
+    "expected_size": "Inspections CSV 94,980 rows (~54 MB); violations CSV 94,869 rows (~37 MB). Construction/Industrial B Type subset: 37,573 inspections. First-per-site subset: about 25,432 rows. Observed B Type inspections with COUNT_OF_VIOLATIONS > 0: 2,972 (about 7.9%), so label positives are in the low thousands.",
+    "format": "Two source CSVs (inspections and violations) joined into one analysis table; output train, eval and holdout CSVs with row_id, features and binary target.",
+    "source_examples": "Documented/observed values: INSPECTION_PURPOSE='B Type compliance'; PERMIT_TYPE='Construction' or 'Industrial'; VIOLATION_SOURCE='Inspection'; WDID format example '1 05I018957'; INSPECTION_ID is numeric; COUNT_OF_VIOLATIONS takes values 0, 1, 2, ...; dates are YYYY-MM-DD."
+  },
+  "dataset_id": "ca-smarts-btype-violation",
+  "evidence": [
+    {
+      "claim": "The dataset is the stormwater regulatory extract from California's SMARTS system.",
+      "quote": "from the Stormwater Multiple Application and Report Tracking System (SMARTS).",
+      "url": "https://publish.data.ca.gov/dataset/stormwater-regulatory-including-enforcement-actions-information-and-water-quality-results"
+    },
+    {
+      "claim": "The publisher states there are no restrictions on public use.",
+      "quote": "No Restrictions on Public Use",
+      "url": "https://publish.data.ca.gov/dataset/stormwater-regulatory-including-enforcement-actions-information-and-water-quality-results"
+    },
+    {
+      "claim": "B Type compliance is a routine, less intensive inspection that does not include sampling.",
+      "quote": "A routine inspection of a regulated facility, which is less intensive than an \u201cA\u201d level inspection and does not include sampling.",
+      "url": "https://data.ca.gov/@california-state-water-resources-control-board/stormwater-regulatory-including-enforcement-actions-information-and-water-quality-results/r/33047e47-7d44-46aa-9e0f-1a0f1b0cad66"
+    },
+    {
+      "claim": "INSPECTION_ID uniquely identifies the inspection record.",
+      "quote": "System-generated unique identifier for the inspection record.",
+      "url": "https://data.ca.gov/@california-state-water-resources-control-board/stormwater-regulatory-including-enforcement-actions-information-and-water-quality-results/r/33047e47-7d44-46aa-9e0f-1a0f1b0cad66"
+    },
+    {
+      "claim": "The violation source identifier is tied to inspection IDs and supplies the join key.",
+      "quote": "Violation source identification number (tied to inspection IDs).",
+      "url": "https://data.ca.gov/@california-state-water-resources-control-board/stormwater-regulatory-including-enforcement-actions-information-and-water-quality-results/r/9b69a654-0c9a-4865-8d10-38c55b1b8c58"
+    },
+    {
+      "claim": "VIOLATION_SOURCE='Inspection' denotes violations discovered during an inspection.",
+      "quote": "violations discovered during an inspection.",
+      "url": "https://data.ca.gov/@california-state-water-resources-control-board/stormwater-regulatory-including-enforcement-actions-information-and-water-quality-results/r/9b69a654-0c9a-4865-8d10-38c55b1b8c58"
+    },
+    {
+      "claim": "GENERAL_NOTES records inspection findings and is therefore a post-outcome field excluded from features.",
+      "quote": "Results / findings of the inspection.",
+      "url": "https://data.ca.gov/@california-state-water-resources-control-board/stormwater-regulatory-including-enforcement-actions-information-and-water-quality-results/r/33047e47-7d44-46aa-9e0f-1a0f1b0cad66"
+    },
+    {
+      "claim": "INSPECTION_DATE records when the inspection was performed and supports chronological splits.",
+      "quote": "Date the inspection was performed.",
+      "url": "https://data.ca.gov/@california-state-water-resources-control-board/stormwater-regulatory-including-enforcement-actions-information-and-water-quality-results/r/33047e47-7d44-46aa-9e0f-1a0f1b0cad66"
+    },
+    {
+      "claim": "Site size is a documented pre-inspection attribute.",
+      "quote": "Area of the regulated facility/site expressed in acres or square feet",
+      "url": "https://data.ca.gov/@california-state-water-resources-control-board/stormwater-regulatory-including-enforcement-actions-information-and-water-quality-results/r/33047e47-7d44-46aa-9e0f-1a0f1b0cad66"
+    },
+    {
+      "claim": "The publisher's catalog labels this dataset 'Other (Public Domain)'.",
+      "quote": "\"license\": \"Other (Public Domain)\"",
+      "url": "https://data.ca.gov/organization/california-state-water-resources-control-board/data.json"
+    }
+  ],
+  "limitations": [
+    "Current-vintage 2026-11-30 snapshot; the first B Type inspection in this snapshot is not guaranteed to be the site's first-ever inspection, and reporting coverage changes over time.",
+    "Inspection-to-violation linkage relies on the documented VIOLATION_SOURCE_ID field, not an enforced foreign key; some links may be missing, stale or mismatched.",
+    "The label counts any inspection-sourced violation, including alleged violations later dismissed; it is not a severity measure.",
+    "The source contains invalid dates and 'NA' strings; construction must coerce dates and filter to plausible ranges.",
+    "California-only source; results do not generalize to other states or national stormwater programs.",
+    "The public-domain/no-restriction designation is the publisher's catalog and rights statement; no separate legal opinion or worldwide dedication is asserted.",
+    "The first-per-site restriction discards repeat inspections; results apply only to the first recorded B Type inspection of Construction or Industrial sites.",
+    "Inspection targeting is not random, so predictive associations should not be interpreted causally."
+  ],
+  "reason": "Select California SMARTS stormwater inspections: about 95k inspection records and 95k violation records with documented fields, direct CSV downloads, an explicit publisher rights statement ('No Restrictions on Public Use') and catalog designation 'Other (Public Domain)'. The documented inspection-to-violation key supports a clean binary label, and the first B Type compliance inspection per Construction or Industrial site yields about 25.4k one-per-site observations across 1992-2026 with roughly 8% positives and workable fixed chronological splits. Post-inspection fields are excluded.",
+  "source": {
+    "attribution": "California State Water Resources Control Board",
+    "citation": "California State Water Resources Control Board. (2019). Stormwater - Regulatory (including Enforcement Actions) Information and Water Quality Results. publish.data.ca.gov",
+    "documentation_url": "https://data.ca.gov/@california-state-water-resources-control-board/stormwater-regulatory-including-enforcement-actions-information-and-water-quality-results/r/33047e47-7d44-46aa-9e0f-1a0f1b0cad66",
+    "license": "Other (Public Domain)",
+    "publisher": "California State Water Resources Control Board",
+    "redistribution": true,
+    "terms_excerpt": "No Restrictions on Public Use",
+    "terms_url": "https://publish.data.ca.gov/dataset/stormwater-regulatory-including-enforcement-actions-information-and-water-quality-results",
+    "urls": [
+      "https://publish.data.ca.gov/dataset/dd553361-ddc6-4fe6-a95f-c9bf3342e0d1/resource/33047e47-7d44-46aa-9e0f-1a0f1b0cad66/download/inspections_2026-11-30.csv",
+      "https://publish.data.ca.gov/dataset/dd553361-ddc6-4fe6-a95f-c9bf3342e0d1/resource/9b69a654-0c9a-4865-8d10-38c55b1b8c58/download/violations_2026-11-30.csv"
+    ]
+  },
+  "task": {
+    "decision_user": "California Regional Water Board inspection planner or supervisor selecting sites for routine B Type stormwater compliance inspections.",
+    "features": [
+      {
+        "availability": "Recorded permit attribute in the current snapshot; assumed known before inspection; historical pre-inspection availability unverified.",
+        "evidence_url": "https://data.ca.gov/@california-state-water-resources-control-board/stormwater-regulatory-including-enforcement-actions-information-and-water-quality-results/r/33047e47-7d44-46aa-9e0f-1a0f1b0cad66",
+        "meaning": "Stormwater permit type, restricted to Construction or Industrial.",
+        "name": "permit_type"
+      },
+      {
+        "availability": "Recorded site attribute in the current snapshot; assumed known before inspection; historical pre-inspection availability unverified.",
+        "evidence_url": "https://data.ca.gov/@california-state-water-resources-control-board/stormwater-regulatory-including-enforcement-actions-information-and-water-quality-results/r/33047e47-7d44-46aa-9e0f-1a0f1b0cad66",
+        "meaning": "Regional Water Board office with primary regulatory responsibility for the site.",
+        "name": "regional_board"
+      },
+      {
+        "availability": "Recorded site attribute in the current snapshot; assumed known before inspection; historical pre-inspection availability unverified.",
+        "evidence_url": "https://data.ca.gov/@california-state-water-resources-control-board/stormwater-regulatory-including-enforcement-actions-information-and-water-quality-results/r/33047e47-7d44-46aa-9e0f-1a0f1b0cad66",
+        "meaning": "California county of the regulated site.",
+        "name": "place_county"
+      },
+      {
+        "availability": "Recorded site attribute in the current snapshot; assumed known before inspection; historical pre-inspection availability unverified.",
+        "evidence_url": "https://data.ca.gov/@california-state-water-resources-control-board/stormwater-regulatory-including-enforcement-actions-information-and-water-quality-results/r/33047e47-7d44-46aa-9e0f-1a0f1b0cad66",
+        "meaning": "City of the regulated site.",
+        "name": "place_city"
+      },
+      {
+        "availability": "Recorded site attribute in the current snapshot; assumed known before inspection; historical pre-inspection availability unverified.",
+        "evidence_url": "https://data.ca.gov/@california-state-water-resources-control-board/stormwater-regulatory-including-enforcement-actions-information-and-water-quality-results/r/33047e47-7d44-46aa-9e0f-1a0f1b0cad66",
+        "meaning": "Five-digit ZIP code of the regulated site; leading zeros are preserved as text.",
+        "name": "place_zip"
+      },
+      {
+        "availability": "Recorded site attribute in the current snapshot; assumed known before inspection; historical pre-inspection availability and numeric formatting unverified.",
+        "evidence_url": "https://data.ca.gov/@california-state-water-resources-control-board/stormwater-regulatory-including-enforcement-actions-information-and-water-quality-results/r/33047e47-7d44-46aa-9e0f-1a0f1b0cad66",
+        "meaning": "Reported site area in the unit given by place_total_size_unit; missing remains missing and is never set to zero.",
+        "name": "place_total_size"
+      },
+      {
+        "availability": "Recorded site attribute in the current snapshot; assumed known before inspection; historical pre-inspection availability unverified.",
+        "evidence_url": "https://data.ca.gov/@california-state-water-resources-control-board/stormwater-regulatory-including-enforcement-actions-information-and-water-quality-results/r/33047e47-7d44-46aa-9e0f-1a0f1b0cad66",
+        "meaning": "Unit for reported site area, expected Acres or SqFt.",
+        "name": "place_total_size_unit"
+      },
+      {
+        "availability": "Scheduling attribute in the current snapshot; assumed known before the visit; historical availability unverified.",
+        "evidence_url": "https://data.ca.gov/@california-state-water-resources-control-board/stormwater-regulatory-including-enforcement-actions-information-and-water-quality-results/r/33047e47-7d44-46aa-9e0f-1a0f1b0cad66",
+        "meaning": "Inspector category: Regional Board, Third Party or State Board as recorded.",
+        "name": "inspector_type"
+      },
+      {
+        "availability": "Derived from the inspection date at prediction time; month number only.",
+        "evidence_url": "https://data.ca.gov/@california-state-water-resources-control-board/stormwater-regulatory-including-enforcement-actions-information-and-water-quality-results/r/33047e47-7d44-46aa-9e0f-1a0f1b0cad66",
+        "meaning": "Calendar month number from 1 through 12 derived from inspection_date; year is not included as a feature.",
+        "name": "inspection_month"
+      }
+    ],
+    "outcome_horizon": "Same inspection event: violations discovered during the site visit and recorded in the inspection report after the visit.",
+    "population": "Sites in the 2026-11-30 SMARTS inspections snapshot with PERMIT_TYPE in Construction or Industrial, a B Type compliance inspection dated 1992-01-01 through 2026-11-30, a non-empty WDID, and no earlier Construction/Industrial B Type compliance inspection in the same snapshot; one row per WDID using the earliest such inspection. The selected inspection must have a usable INSPECTION_ID for target linkage; otherwise construction fails rather than assigning a negative label.",
+    "prediction_time": "Immediately before the first recorded Construction/Industrial B Type compliance inspection for the site, using permit/application, site and scheduling attributes recorded for that inspection. This is a retrospective event-record prediction time; historical feature availability is not independently verified.",
+    "question": "At the start of a Construction or Industrial site's first recorded B Type stormwater compliance inspection, will that inspection record at least one violation?",
+    "simple_references": "Majority-class no-violation base rate of about 92 percent of Construction/Industrial B Type inspections in supplied research; permit-type, regional-board and calendar-year base rates; site-size and location controls. No persistence reference because the population is one first B Type inspection per site.",
+    "split_policy": "Fixed chronological boundaries by INSPECTION_DATE: train 1992-01-01 through 2014-12-31; eval 2015-01-01 through 2020-12-31; holdout 2021-01-01 through 2026-11-30. No embargo because each site appears once and every feature is pre-inspection; labels are same-visit outcomes.",
+    "target": "1 if the SMARTS Violations table contains at least one row with VIOLATION_SOURCE = 'Inspection' and VIOLATION_SOURCE_ID equal to the inspection's INSPECTION_ID; 0 otherwise. The label is constructed from the separate violations table; COUNT_OF_VIOLATIONS, GENERAL_NOTES and other post-inspection fields are excluded from features.",
+    "usefulness": "Predicts whether the first recorded routine compliance inspection finds an inspection-sourced violation from pre-inspection permit, site and scheduling attributes. It supports allocating scarce inspection capacity across Construction and Industrial stormwater sites while avoiding post-visit fields."
+  },
+  "title": "Will a first routine California construction or industrial stormwater compliance inspection find a violation?",
+  "verdict": "ready"
+}

@@ -1,0 +1,256 @@
+{
+  "construction_notes": "Only the quality descriptor changed; build_py, references and the frozen population, target, features and splits are unchanged. Correction: place_total_size was already a shipped feature parsed from PLACE_TOTAL_SIZE as a continuous numeric site-area measure, but it was absent from high_cardinality_columns, so the gate reported leakage.high_cardinality_declared with undeclared ['place_total_size']. Site area in acres or square feet takes very many distinct numeric values across the ~25k one-per-site rows, so the honest declaration is to add place_total_size to high_cardinality_columns alongside row_id, inspection_date and place_zip. This is a declaration of an existing column's measured cardinality, not a change of feature selection, target, threshold or split; no column was added, removed, renamed or imputed, and missing area values remain empty rather than zero. The check that fails is a metadata declaration check, so it cannot be satisfied by removing the column or by weakening a row check. Missing semantic evidence, unchanged from before: there is no full-row historical feature-availability ledger, so pre-inspection availability of permit, site and scheduling attributes (including site area) remains assumed rather than verified; the 2026-11-30 current snapshot does not prove the first B Type inspection in it is the site's first-ever inspection; Inspection-sourced violations with non-usable VIOLATION_SOURCE_ID values cannot be linked under the frozen exact-match rule and are counted, not guessed into positives; the source documents no publication date or reporting lag, so timing observations stay empty and training_label_timing stays unverified. No persistence reference applies because each site contributes one first B Type inspection and no repeated entity score exists.",
+  "quality": {
+    "carry_columns": [],
+    "evaluation_contract": {
+      "access": "isolated_rows",
+      "cross_row_audit": {
+        "auxiliary_files_review": "Only public/train.csv, public/eval.csv and private/holdout.csv are written; no fixture labels, answer scaffolds or auxiliary evaluation files are shipped.",
+        "probes": [],
+        "rationale": "One row per WDID, fixed chronological splits, no label-derived group rates or feature selection; labels are same-visit outcomes and holdout is not used for construction choices."
+      },
+      "feature_evidence": {
+        "inspection_date": {
+          "availability": "Event date used for the time column and fixed splits.",
+          "source": "SMARTS inspections CSV INSPECTION_DATE column, observed live header; publisher documents the date the inspection was performed.",
+          "status": "verified"
+        },
+        "inspection_month": {
+          "availability": "Derived from the inspection date at prediction time; month number only.",
+          "source": "Derived from the SMARTS inspections CSV INSPECTION_DATE column, observed live header.",
+          "status": "verified"
+        },
+        "inspector_type": {
+          "availability": "Scheduling attribute in the current snapshot; assumed known before the visit; historical availability unverified.",
+          "source": "SMARTS inspections CSV INSPECTOR_TYPE column, observed live header; publisher documents inspector category.",
+          "status": "assumed"
+        },
+        "permit_type": {
+          "availability": "Recorded permit attribute in the current snapshot; assumed known before inspection; historical pre-inspection availability unverified.",
+          "source": "SMARTS inspections CSV PERMIT_TYPE column, observed live header; publisher documents permit type.",
+          "status": "assumed"
+        },
+        "place_city": {
+          "availability": "Recorded site attribute in the current snapshot; assumed known before inspection; historical pre-inspection availability unverified.",
+          "source": "SMARTS inspections CSV PLACE_CITY column, observed live header; publisher documents site city.",
+          "status": "assumed"
+        },
+        "place_county": {
+          "availability": "Recorded site attribute in the current snapshot; assumed known before inspection; historical pre-inspection availability unverified.",
+          "source": "SMARTS inspections CSV PLACE_COUNTY column, observed live header; publisher documents site county.",
+          "status": "assumed"
+        },
+        "place_total_size": {
+          "availability": "Recorded site attribute in the current snapshot; assumed known before inspection; historical pre-inspection availability and numeric formatting unverified.",
+          "source": "SMARTS inspections CSV PLACE_TOTAL_SIZE column, observed live header; publisher documents site area.",
+          "status": "assumed"
+        },
+        "place_total_size_unit": {
+          "availability": "Recorded site attribute in the current snapshot; assumed known before inspection; historical pre-inspection availability unverified.",
+          "source": "SMARTS inspections CSV PLACE_TOTAL_SIZE_UNIT column, observed live header; publisher documents Acres or SqFt.",
+          "status": "assumed"
+        },
+        "place_zip": {
+          "availability": "Recorded site attribute in the current snapshot; assumed known before inspection; historical pre-inspection availability unverified.",
+          "source": "SMARTS inspections CSV PLACE_ZIP column, observed live header; publisher documents site ZIP.",
+          "status": "assumed"
+        },
+        "regional_board": {
+          "availability": "Recorded site attribute in the current snapshot; assumed known before inspection; historical pre-inspection availability unverified.",
+          "source": "SMARTS inspections CSV REGIONAL_BOARD column, observed live header; publisher documents the responsible Regional Water Board.",
+          "status": "assumed"
+        },
+        "row_id": {
+          "availability": "Available at construction and equal to the site WDID; one row per WDID.",
+          "source": "Constructed from the SMARTS inspections CSV WDID column, observed live header; stable row identifier.",
+          "status": "verified"
+        }
+      },
+      "limitations": [
+        "Current 2026-11-30 snapshot; the first B Type inspection in this snapshot is not guaranteed to be the site first-ever inspection, and reporting coverage changes over time.",
+        "Inspection-to-violation linkage relies on the documented VIOLATION_SOURCE_ID field, not an enforced foreign key; missing or mismatched links can make outcomes uncertain.",
+        "The label counts any inspection-sourced violation, including alleged violations later dismissed; it is not a severity measure.",
+        "The source contains invalid dates and NA strings; construction coerces dates, filters to the declared range and fails on unusable selected join keys rather than labeling them negative.",
+        "California-only source; results do not generalize to other states or national stormwater programs.",
+        "The first-per-site restriction discards repeat inspections; results apply only to the first recorded Construction/Industrial B Type inspection.",
+        "Inspection targeting is not random, so predictive associations should not be interpreted causally.",
+        "Site attributes can be missing; missing categorical and numeric values are preserved as empty rather than imputed as zero.",
+        "Historical pre-inspection availability of permit, site and scheduling attributes is assumed, not verified by a full-row availability ledger."
+      ],
+      "selection": {
+        "conditioning": "none",
+        "evidence": "Eligibility uses WDID, PERMIT_TYPE, INSPECTION_PURPOSE and INSPECTION_DATE before the same-visit outcome; the target is not used to select rows.",
+        "kind": "prediction_time"
+      },
+      "training_label_timing": "unverified",
+      "use": "retrospective_research",
+      "vintage": {
+        "evidence": "SMARTS inspections and violations CSV downloads dated 2026-11-30; the first B Type inspection in this snapshot may not be the first-ever inspection.",
+        "kind": "current_snapshot"
+      }
+    },
+    "event_key_column": "inspection_date",
+    "external_threshold": null,
+    "features": [
+      "permit_type",
+      "regional_board",
+      "place_county",
+      "place_city",
+      "place_zip",
+      "place_total_size",
+      "place_total_size_unit",
+      "inspector_type",
+      "inspection_month"
+    ],
+    "features_documented_at": "prediction_time",
+    "high_cardinality_columns": [
+      "row_id",
+      "inspection_date",
+      "place_zip",
+      "place_total_size"
+    ],
+    "id_columns": [
+      "row_id"
+    ],
+    "label_source_columns": [
+      "INSPECTION_ID",
+      "VIOLATION_SOURCE",
+      "VIOLATION_SOURCE_ID"
+    ],
+    "measurements": [
+      {
+        "column": "place_total_size",
+        "frame": "site area recorded in SMARTS for the selected inspection; unit is in place_total_size_unit",
+        "unit": "acres or square feet"
+      }
+    ],
+    "name": "ca-smarts-btype-first-inspection-violation",
+    "positive_label": 1,
+    "post_hoc_columns": [
+      "INSPECTION_STATUS",
+      "INSPECTION_END_TIME",
+      "FOLLOW_UP_ACTION",
+      "GENERAL_NOTES",
+      "COUNT_OF_VIOLATIONS",
+      "FINAL_INSP_RPT_UPLOAD_DATE"
+    ],
+    "split_windows": {
+      "eval": {
+        "end": "2021-01-01T00:00:00.000",
+        "start": "2015-01-01T00:00:00.000"
+      },
+      "holdout": {
+        "end": "2026-12-01T00:00:00.000",
+        "start": "2021-01-01T00:00:00.000"
+      },
+      "train": {
+        "end": "2015-01-01T00:00:00.000",
+        "start": "1992-01-01T00:00:00.000"
+      }
+    },
+    "splits": {
+      "eval": "public/eval.csv",
+      "holdout": "private/holdout.csv",
+      "train": "public/train.csv"
+    },
+    "target": "violation",
+    "task": {
+      "decision_user": "California Regional Water Board inspection planner or supervisor selecting sites for routine B Type stormwater compliance inspections.",
+      "features": [
+        {
+          "availability": "Recorded permit/application attribute in the current snapshot; assumed known before the inspection, with historical availability unverified.",
+          "evidence_url": "https://data.ca.gov/@california-state-water-resources-control-board/stormwater-regulatory-including-enforcement-actions-information-and-water-quality-results/r/33047e47-7d44-46aa-9e0f-1a0f1b0cad66",
+          "meaning": "Stormwater permit type, restricted to Construction or Industrial.",
+          "name": "permit_type"
+        },
+        {
+          "availability": "Recorded site attribute in the current snapshot; assumed known before the inspection, with historical availability unverified.",
+          "evidence_url": "https://data.ca.gov/@california-state-water-resources-control-board/stormwater-regulatory-including-enforcement-actions-information-and-water-quality-results/r/33047e47-7d44-46aa-9e0f-1a0f1b0cad66",
+          "meaning": "Regional Water Board office with primary regulatory responsibility for the site.",
+          "name": "regional_board"
+        },
+        {
+          "availability": "Recorded site attribute in the current snapshot; assumed known before the inspection, with historical availability unverified.",
+          "evidence_url": "https://data.ca.gov/@california-state-water-resources-control-board/stormwater-regulatory-including-enforcement-actions-information-and-water-quality-results/r/33047e47-7d44-46aa-9e0f-1a0f1b0cad66",
+          "meaning": "California county of the regulated site.",
+          "name": "place_county"
+        },
+        {
+          "availability": "Recorded site attribute in the current snapshot; assumed known before the inspection, with historical availability unverified.",
+          "evidence_url": "https://data.ca.gov/@california-state-water-resources-control-board/stormwater-regulatory-including-enforcement-actions-information-and-water-quality-results/r/33047e47-7d44-46aa-9e0f-1a0f1b0cad66",
+          "meaning": "City of the regulated site.",
+          "name": "place_city"
+        },
+        {
+          "availability": "Recorded site attribute in the current snapshot; assumed known before the inspection, with historical availability unverified.",
+          "evidence_url": "https://data.ca.gov/@california-state-water-resources-control-board/stormwater-regulatory-including-enforcement-actions-information-and-water-quality-results/r/33047e47-7d44-46aa-9e0f-1a0f1b0cad66",
+          "meaning": "Five-digit ZIP code of the regulated site; leading zeros are preserved as text.",
+          "name": "place_zip"
+        },
+        {
+          "availability": "Recorded site attribute in the current snapshot; assumed known before the inspection, with historical availability and numeric formatting unverified beyond selected-row checks.",
+          "evidence_url": "https://data.ca.gov/@california-state-water-resources-control-board/stormwater-regulatory-including-enforcement-actions-information-and-water-quality-results/r/33047e47-7d44-46aa-9e0f-1a0f1b0cad66",
+          "meaning": "Reported site area in the unit given by place_total_size_unit; missing remains missing and is never set to zero.",
+          "name": "place_total_size"
+        },
+        {
+          "availability": "Recorded site attribute in the current snapshot; assumed known before the inspection, with historical availability unverified.",
+          "evidence_url": "https://data.ca.gov/@california-state-water-resources-control-board/stormwater-regulatory-including-enforcement-actions-information-and-water-quality-results/r/33047e47-7d44-46aa-9e0f-1a0f1b0cad66",
+          "meaning": "Unit for reported site area, expected Acres or SqFt.",
+          "name": "place_total_size_unit"
+        },
+        {
+          "availability": "Scheduling attribute in the current snapshot; assumed known before the visit, with historical availability unverified.",
+          "evidence_url": "https://data.ca.gov/@california-state-water-resources-control-board/stormwater-regulatory-including-enforcement-actions-information-and-water-quality-results/r/33047e47-7d44-46aa-9e0f-1a0f1b0cad66",
+          "meaning": "Inspector category: Regional Board, Third Party or State Board as recorded.",
+          "name": "inspector_type"
+        },
+        {
+          "availability": "Derived from the inspection date at prediction time; available before the visit outcome.",
+          "evidence_url": "https://data.ca.gov/@california-state-water-resources-control-board/stormwater-regulatory-including-enforcement-actions-information-and-water-quality-results/r/33047e47-7d44-46aa-9e0f-1a0f1b0cad66",
+          "meaning": "Calendar month number from 1 through 12 derived from inspection_date; year is not included as a feature.",
+          "name": "inspection_month"
+        }
+      ],
+      "outcome_horizon": "Same inspection event: violations discovered during the site visit and recorded in the inspection report after the visit.",
+      "population": "Sites in the 2026-11-30 SMARTS inspections snapshot with PERMIT_TYPE in Construction or Industrial, a B Type compliance inspection dated 1992-01-01 through 2026-11-30, a non-empty WDID, and no earlier Construction/Industrial B Type compliance inspection in the same snapshot; one row per WDID using the earliest such inspection. The selected inspection must have a usable INSPECTION_ID for target linkage; otherwise construction fails rather than assigning a negative label.",
+      "prediction_time": "Immediately before the first recorded Construction/Industrial B Type compliance inspection for the site, using permit/application, site and scheduling attributes recorded for that inspection. This is a retrospective event-record prediction time; historical feature availability is not independently verified.",
+      "question": "At the start of a Construction or Industrial site's first recorded B Type stormwater compliance inspection, will that inspection record at least one violation?",
+      "simple_references": "Majority-class no-violation base rate of about 92 percent of Construction/Industrial B Type inspections in supplied research; permit-type, regional-board and calendar-year base rates; site-size and location controls. No persistence reference because the population is one first B Type inspection per site.",
+      "split_policy": "Fixed chronological boundaries by INSPECTION_DATE: train 1992-01-01 through 2014-12-31; eval 2015-01-01 through 2020-12-31; holdout 2021-01-01 through 2026-11-30. No embargo because each site appears once and every feature is pre-inspection; labels are same-visit outcomes.",
+      "target": "1 if the SMARTS Violations table contains at least one row with VIOLATION_SOURCE equal to Inspection and VIOLATION_SOURCE_ID equal to the inspection INSPECTION_ID; 0 otherwise. The label is constructed from the separate violations table; COUNT_OF_VIOLATIONS, GENERAL_NOTES and other post-inspection fields are excluded from features.",
+      "usefulness": "Predicts whether the first recorded routine compliance inspection finds an inspection-sourced violation from pre-inspection permit, site and scheduling attributes. It supports allocating scarce inspection capacity across Construction and Industrial stormwater sites while avoiding post-visit fields."
+    },
+    "time_column": "inspection_date",
+    "timing": {
+      "features": {
+        "period": null,
+        "published_days_after_period_end": null,
+        "source_kind": "administrative_record"
+      },
+      "observations": [],
+      "prediction_instant": {
+        "citation": "INSPECTION_DATE is the inspection event date; the supplied source research does not document a separate publication schedule or reporting lag.",
+        "days_after_period_end": null,
+        "kind": "event_time",
+        "period": null
+      },
+      "row_selection": {
+        "fields": [
+          "WDID",
+          "PERMIT_TYPE",
+          "INSPECTION_PURPOSE",
+          "INSPECTION_DATE"
+        ],
+        "rule": "Within the 1992-01-01 through 2026-11-30 date range, keep non-empty WDID, PERMIT_TYPE Construction or Industrial, and INSPECTION_PURPOSE B Type compliance; sort by WDID, INSPECTION_DATE and INSPECTION_ID; keep the first row per WDID. No outcome field conditions selection."
+      }
+    },
+    "title": "Will a first routine California construction or industrial stormwater compliance inspection find a violation?",
+    "verdict": "ready"
+  },
+  "references": {
+    "entity_columns": [],
+    "persistence_column": null,
+    "persistence_direction": 1
+  }
+}

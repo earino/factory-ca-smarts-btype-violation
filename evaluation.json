@@ -1,0 +1,139 @@
+{
+  "protocol": "Existing unmodified runner baseline on public validation only; no holdout scoring",
+  "rows": 5792,
+  "metrics": {
+    "full_model": {
+      "auc": 0.5992104518209456,
+      "brier": 0.1528334644600546
+    },
+    "majority_prior": {
+      "auc": 0.5,
+      "brier": 0.15010253747696015
+    },
+    "calendar_identity": {
+      "auc": 0.5196171645189479,
+      "brier": 0.15006706531292396
+    }
+  },
+  "by_year": {
+    "2015": {
+      "rows": 903,
+      "positive_rate": 0.16611295681063123,
+      "metrics": {
+        "full_model": {
+          "auc": 0.670606463036742,
+          "brier": 0.14418710240271018
+        },
+        "majority_prior": {
+          "auc": 0.5,
+          "brier": 0.1419828295775276
+        },
+        "calendar_identity": {
+          "auc": 0.5285701637892872,
+          "brier": 0.1417597950926534
+        }
+      }
+    },
+    "2016": {
+      "rows": 1046,
+      "positive_rate": 0.21892925430210325,
+      "metrics": {
+        "full_model": {
+          "auc": 0.6238287910290604,
+          "brier": 0.1722496070612538
+        },
+        "majority_prior": {
+          "auc": 0.5,
+          "brier": 0.18346872065036623
+        },
+        "calendar_identity": {
+          "auc": 0.4994040397021803,
+          "brier": 0.18356581532889302
+        }
+      }
+    },
+    "2017": {
+      "rows": 786,
+      "positive_rate": 0.19974554707379136,
+      "metrics": {
+        "full_model": {
+          "auc": 0.6835184753880894,
+          "brier": 0.1511842310242472
+        },
+        "majority_prior": {
+          "auc": 0.5,
+          "brier": 0.16840039465543113
+        },
+        "calendar_identity": {
+          "auc": 0.5553400909339463,
+          "brier": 0.16789681071606144
+        }
+      }
+    },
+    "2018": {
+      "rows": 1190,
+      "positive_rate": 0.1638655462184874,
+      "metrics": {
+        "full_model": {
+          "auc": 0.5201675041876046,
+          "brier": 0.15120108640810087
+        },
+        "majority_prior": {
+          "auc": 0.5,
+          "brier": 0.14021754432562825
+        },
+        "calendar_identity": {
+          "auc": 0.5654529055534081,
+          "brier": 0.1400271636734883
+        }
+      }
+    },
+    "2019": {
+      "rows": 1065,
+      "positive_rate": 0.1643192488262911,
+      "metrics": {
+        "full_model": {
+          "auc": 0.5685008025682182,
+          "brier": 0.15270068441229687
+        },
+        "majority_prior": {
+          "auc": 0.5,
+          "brier": 0.14057391646568307
+        },
+        "calendar_identity": {
+          "auc": 0.4753258426966292,
+          "brier": 0.14084081201570342
+        }
+      }
+    },
+    "2020": {
+      "rows": 802,
+      "positive_rate": 0.14463840399002495,
+      "metrics": {
+        "full_model": {
+          "auc": 0.49846687443450294,
+          "brier": 0.1414601700587569
+        },
+        "majority_prior": {
+          "auc": 0.5,
+          "brier": 0.12511510121588995
+        },
+        "calendar_identity": {
+          "auc": 0.4724540062330351,
+          "brier": 0.12540501458699269
+        }
+      }
+    }
+  },
+  "majority_accuracy": 0.823549723756906,
+  "calendar_identity_unseen_rows": 0,
+  "persistence": "Not applicable; see construction notes",
+  "limitations": [
+    "No uncertainty interval; observed differences do not establish universal headroom"
+  ],
+  "runner_files": {
+    "train.py": "a3c6bcf13735bc85c52129ded68f839090dffdc266ebc3810dc61b2e6ea5e7e8",
+    "validate.py": "b597e7f84fed614e64b4a86fbecbd6ec0145916a24d0d221a796586976418e7b",
+    "validate.sh": "3f06ca48f11c2e05d331b4d8394284925de660c1d4b086d2f8243959e83b7e6d"
+  }
+}

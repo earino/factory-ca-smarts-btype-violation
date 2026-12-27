@@ -1,0 +1,30 @@
+{
+  "publisher-terms.snapshot": {
+    "url": "https://publish.data.ca.gov/dataset/stormwater-regulatory-including-enforcement-actions-information-and-water-quality-results",
+    "bytes": 18315,
+    "sha256": "dfa0dbcbc48139e4eaa4295ffe0e81622f72038df03a370322702b29b1498d82",
+    "retrieved_at_unix": 1798352239.5258188,
+    "transport_attempts": 1
+  },
+  "publisher-documentation.snapshot": {
+    "url": "https://data.ca.gov/@california-state-water-resources-control-board/stormwater-regulatory-including-enforcement-actions-information-and-water-quality-results/r/33047e47-7d44-46aa-9e0f-1a0f1b0cad66",
+    "bytes": 44986,
+    "sha256": "6d1c0c9c9bf64e6e19cd0dd6ceca73f52f084fccf20bbd757453757629fcd0a1",
+    "retrieved_at_unix": 1798352240.242044,
+    "transport_attempts": 1
+  },
+  "inspections_2026-11-30.csv": {
+    "url": "https://publish.data.ca.gov/dataset/dd553361-ddc6-4fe6-a95f-c9bf3342e0d1/resource/33047e47-7d44-46aa-9e0f-1a0f1b0cad66/download/inspections_2026-11-30.csv",
+    "bytes": 54284765,
+    "sha256": "0fac039dbcfe73545a1280efa7f4e22cfe87f4b2101ea70ef156d9592522dd0e",
+    "retrieved_at_unix": 1798352243.416647,
+    "transport_attempts": 1
+  },
+  "violations_2026-11-30.csv": {
+    "url": "https://publish.data.ca.gov/dataset/dd553361-ddc6-4fe6-a95f-c9bf3342e0d1/resource/9b69a654-0c9a-4865-8d10-38c55b1b8c58/download/violations_2026-11-30.csv",
+    "bytes": 37340174,
+    "sha256": "60b8fbfad7e17a17d31632a9cceb8a4cb8c8c1fd32af7f945696db704cfa6090",
+    "retrieved_at_unix": 1798352245.908896,
+    "transport_attempts": 1
+  }
+}
